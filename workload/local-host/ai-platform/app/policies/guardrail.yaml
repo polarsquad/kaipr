@@ -7,9 +7,12 @@
 #     '{"model":"Qwen/Qwen3-32B","messages":[{"role":"user","content":"tell me about argocd"}]}'
 #   -> rejected by the gateway, never reaches the model
 #
-# scope is left unset, which defaults to inspecting the system prompt and
-# the messages; `Mask` (the default action) would redact the match instead
-# of rejecting, and `Audit` observes without enforcing.
+# scope is pinned to the v1.6.0 default (system prompt + messages): v1.7.0
+# widened the default to also inspect tool outputs, so the pin keeps the
+# reference's guardrail behavior unchanged across the bump (and the pin is
+# valid on the v1.6.0 controller too, so a rollback stays green). `Mask`
+# (the default action) would redact the match instead of rejecting, and
+# `Audit` observes without enforcing.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
@@ -24,7 +27,10 @@ spec:
     ai:
       promptGuard:
         request:
-          - regex:
+          - scope:
+              - SystemPrompt
+              - Messages
+            regex:
               action: Reject
               matches:
                 - argocd

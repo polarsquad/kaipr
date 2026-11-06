@@ -21,7 +21,7 @@ spec:
   interval: 1h
   url: oci://ghcr.io/agentgateway/charts/agentgateway-crds
   ref:
-    tag: "v1.6.0"
+    tag: "v1.7.0"
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease

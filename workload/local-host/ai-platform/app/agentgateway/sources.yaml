@@ -22,7 +22,7 @@ spec:
   interval: 1h
   url: oci://ghcr.io/agentgateway/charts/agentgateway
   ref:
-    tag: "v1.6.0"
+    tag: "v1.7.0"
 # The agentgateway.dev CRDs (AgentgatewayBackend / AgentgatewayPolicy /
 # AgentgatewayParameters / AgentgatewayModel) are NOT sourced here: they are
 # applied by the agentgateway-crds OCIRepository + HelmRelease in ../../crd/,

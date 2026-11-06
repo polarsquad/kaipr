@@ -2,10 +2,11 @@
 # gets its own client-facing path (/v1/messages) because it is a
 # different format from the OpenAI chat completions path - the path, not
 # the model field, selects the provider. Requests arrive in the
-# Anthropic shape; on the pinned agentgateway v1.6.0 the completion
-# comes back in the OpenAI chat-completions response shape (the path
-# defaults to the completions traffic type) - see docs/inference.md,
-# "The native path".
+# Anthropic shape; on the pinned agentgateway v1.7.0 the completion
+# comes back in the OpenAI Responses format (v1.7.0 removed the
+# Messages-to-Completions preference: when a provider supports both
+# formats, Anthropic Messages requests are converted to the OpenAI
+# Responses format) - see docs/inference.md, "The native path".
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

@@ -10,13 +10,13 @@
 # by the local-ai-platform-crd Kustomization (../../crd/), which this layer's
 # Flux Kustomization depends on (see ../../../flux-ks.yaml).
 #
-# The v1.6.0 chart ships a default container securityContext
+# The v1.7.0 chart ships a default container securityContext
 # (allowPrivilegeEscalation: false, readOnlyRootFilesystem: true,
 # runAsNonRoot: true, capabilities drop ALL). The `with/else` in the
 # deployment template means setting `securityContext:` in values REPLACES the
 # whole block, so the override re-states the chart defaults verbatim and adds
 # only the seccomp profile. (The controller image is verified to run with
-# runAsNonRoot/readOnlyRootFilesystem - the v1.6.0 chart default sets both.)
+# runAsNonRoot/readOnlyRootFilesystem - the v1.7.0 chart default sets both.)
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:

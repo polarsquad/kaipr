@@ -3,7 +3,7 @@ kind: Kustomization
 # Reconciled by the local-ai-platform-crd Flux Kustomization (defined in
 # ../../flux-ks.yaml), which runs before local-ai-platform.
 resources:
-  - vendor/gateway-api-v1.6.2-experimental.yaml
+  - vendor/gateway-api-v1.7.0-experimental.yaml
   - vendor/gateway-api-inference-extension-v1.6.2.yaml
   - namespace.yaml
   - crds-helm.yaml

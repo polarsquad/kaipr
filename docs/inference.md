@@ -28,10 +28,10 @@ then `local-ai-platform` (path `workload/local-host/ai-platform/app/`), which
 
 Pinned versions (Renovate tracks the OCI/Git tags):
 
-- Gateway API CRDs: `v1.6.2` (**experimental** channel)
+- Gateway API CRDs: `v1.7.0` (**experimental** channel)
 - Gateway API Inference Extension CRDs: `v1.6.2`
-- agentgateway: `v1.6.0` (chart `oci://ghcr.io/agentgateway/charts/agentgateway`)
-- agentgateway CRDs: `v1.6.0` (`oci://ghcr.io/agentgateway/charts/agentgateway-crds`) - the tag MUST match the agentgateway chart
+- agentgateway: `v1.7.0` (chart `oci://ghcr.io/agentgateway/charts/agentgateway`)
+- agentgateway CRDs: `v1.7.0` (`oci://ghcr.io/agentgateway/charts/agentgateway-crds`) - the tag MUST match the agentgateway chart
 - llm-d Router Gateway chart: `v0.9.0` (`oci://ghcr.io/llm-d/charts/llm-d-router-gateway`)
 - Model server: `ghcr.io/llm-d/llm-d-inference-sim:v0.8.2`
 
@@ -85,7 +85,8 @@ Client
   agentgateway parse the LLM request/response and apply LLM features on top
   of the EPP's endpoint selection.
 - The **prompt-guardrail policy** (`spec.backend.ai.promptGuard`) inspects
-  every prompt (system prompt + messages by default) and rejects a request
+  every prompt (system prompt + messages; the scope is pinned, because
+  v1.7.0's default widened to tool outputs too) and rejects a request
   that contains the canary phrase `argocd` before it reaches the model.
 - The **token-budget policy** enforces at most 100k tokens per minute per
   proxy (input + output), shared across both model rules. Counts are known
@@ -111,20 +112,22 @@ the `local-ai-platform-crd` Kustomization (path
 `workload/local-host/ai-platform/crd/`), and `local-ai-platform` gates on it
 via `dependsOn`. There is no manual install step for a local-host run.
 
-- The Gateway API CRDs (`v1.6.2`, **experimental** channel) and the Gateway
+- The Gateway API CRDs (`v1.7.0`, **experimental** channel) and the Gateway
   API Inference Extension CRDs (`v1.6.2`) are vendored in
-  `workload/local-host/ai-platform/crd/vendor/`. They are pinned to `v1.6.2`
-  because that is the release the agentgateway `v1.6.0` controller is built
-  against (its go.mod pins gateway-api v1.6.2). The experimental channel is
+  `workload/local-host/ai-platform/crd/vendor/`. Each is pinned to the
+  version the agentgateway `v1.7.0` controller is built against: its go.mod
+  pins gateway-api v1.7.0-rc.3 (this tree vendors `v1.7.0`, the stable
+  final of that line) and gateway-api-inference-extension v1.6.2 (unchanged
+  from the v1.6.0 controller). The experimental channel is
   used so the optional experimental-only CRDs (xbackends) exist if the
-  controller's XBackend support is ever enabled; the v1.6.0 controller's core
+  controller's XBackend support is ever enabled; the v1.7.0 controller's core
   routes (HTTP/GRPC/TCP/TLS) are all v1 and work with the standard channel
   too. Re-vendoring is documented in each file's header.
 - The `agentgateway.dev` CRDs (`AgentgatewayBackend`, `AgentgatewayPolicy`,
   `AgentgatewayParameters`, `AgentgatewayModel`) are applied by the
   `agentgateway-crds` HelmRelease in
   `workload/local-host/ai-platform/crd/crds-helm.yaml` from the
-  `agentgateway-crds` OCI source, tagged `v1.6.0` - the same tag as the
+  `agentgateway-crds` OCI source, tagged `v1.7.0` - the same tag as the
   control plane chart.
 
 The split exists because of a first-boot ordering constraint: Flux dry-runs a
@@ -141,7 +144,7 @@ chart:
 
 ```sh
 helm install agentgateway-crds oci://ghcr.io/agentgateway/charts/agentgateway-crds \
-  --version v1.6.0 --namespace ai-platform --create-namespace
+  --version v1.7.0 --namespace ai-platform --create-namespace
 ```
 
 and the two upstream manifests from the release links in
@@ -323,17 +326,19 @@ Anthropic API. The two providers are selected by path, not by the model field:
   PreRouting content routing is needed: because the two providers speak
   different wire formats, the path selects the provider (a cross-format
   model-field route would require the pipeline to translate between
-  formats). On the pinned v1.6.0, the LLM pipeline accepts the Anthropic
-  request shape (string or content-block messages, `max_tokens`, etc.) and
-  returns the completion in the OpenAI chat-completions response shape.
-  That is the documented default: without a traffic-type rule, all
-  traffic is handled as the `completions` type. The pinned v1.6.0 CRD
-  does expose per-path rules as `AgentgatewayBackend
-  spec.policies.ai.routes` (keys are URL path suffixes matched ends-with,
-  values include `Messages`, `Completions`, `Passthrough`); pinning
-  `/v1/messages` to the `Messages` type is tracked in issue #27.
-  Clients of this reference should therefore read the `/v1/messages`
-  response as a chat completion.
+  formats). On the pinned v1.7.0, the LLM pipeline accepts the Anthropic
+  request shape (string or content-block messages, `max_tokens`, etc.).
+  Note the response shape moved in v1.7.0: the Messages-to-Completions
+  preference (`AGENTGATEWAY_MESSAGES_PREFER_COMPLETIONS`) was removed, and
+  when a provider supports both formats agentgateway converts Anthropic
+  Messages requests to the OpenAI Responses format - so this path returns
+  the OpenAI Responses shape where v1.6.0 returned the OpenAI
+  chat-completions shape. If the reference must keep the chat-completions
+  shape, pin the path to the `Messages` type via `AgentgatewayBackend
+  spec.policies.ai.routes` (tracked in issue #27) or use a `Custom`
+  provider that declares only the `Completions` format - which is exactly
+  what the self-hosted `vllm-sim` backend does, and why the
+  `/v1/chat/completions` path is unaffected by the change.
 - **The backend.** `AgentgatewayBackend/anthropic-llm` uses agentgateway's
   first-class `anthropic` provider (model `claude-sonnet-4-6`). The API key is
   delivered as the SOPS-encrypted `secrets/anthropic-key.sops.yaml` (see

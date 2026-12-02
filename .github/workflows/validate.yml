@@ -65,14 +65,14 @@ jobs:
       # The remaining cross-checks only need python; mise and the pinned
       # tools (kubectl) are installed so the mise config itself is exercised.
       - name: Install mise
-        uses: jdx/mise-action@v5.1.1
+        uses: jdx/mise-action@v5.5.0
         with:
           version: 2026.10.3
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.2.0
+        uses: astral-sh/setup-uv@v10.4.1
         with:
           version: "0.12.23"
 

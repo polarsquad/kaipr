@@ -1182,7 +1182,7 @@ mod tests {
         assert_eq!(cfg.repo.bootstrap.kind_context, "kind-kaipr");
         assert_eq!(cfg.repo.bootstrap.registry_name, "kaipr-registry");
         assert_eq!(cfg.repo.bootstrap.flux_namespace, "flux-system");
-        assert_eq!(cfg.repo.charts["flux-operator"], "0.61.0");
+        assert_eq!(cfg.repo.charts["flux-operator"], "0.64.0");
     }
 
     #[test]

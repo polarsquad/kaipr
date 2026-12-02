@@ -7,7 +7,7 @@ description = "One-time imperative bootstrap for the local kind cluster (Rust po
 license = "Apache-2.0"
 
 [dependencies]
-anyhow = "=1.0.104"
+anyhow = "=1.0.105"
 clap = { version = "=4.6.7", features = ["derive"] }
 indexmap = { version = "=2.14.2", features = ["serde"] }
 reqwest = { version = "=0.12.28", default-features = false, features = ["rustls-tls"] }

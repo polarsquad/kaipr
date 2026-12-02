@@ -60,7 +60,7 @@ detect_container_engine() {
 # cross-check (tests/test-bootstrap-config.py) asserts the pin exists and
 # that no Git manifest declares a flux-operator HelmRelease, so the only
 # drift risk is this constant.
-FLUX_OPERATOR_CHART_VERSION="0.61.0"
+FLUX_OPERATOR_CHART_VERSION="0.64.0"
 
 SEED_CLEANUP_FILES=""
 

@@ -67,7 +67,8 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@v5.5.0
         with:
-          version: 2026.10.3
+          # Renovate keeps this pin in sync with mise.toml min_version.
+          version: 2026.12.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
 

@@ -138,6 +138,16 @@
     },
     {
       "customType": "regex",
+      "description": "CI: mise version pin in the validate workflow (lockstep with mise.toml min_version)",
+      "managerFilePatterns": ["/(^|/)\\.github/workflows/validate\\.yml$/"],
+      "matchStrings": ["version: (?<currentValue>[0-9][0-9.]+)"],
+      "depNameTemplate": "jdx/mise",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)",
+      "autoReplaceStringTemplate": "version: {{newValue}}"
+    },
+    {
+      "customType": "regex",
       "description": "toolbox image: mise CLI pin",
       "managerFilePatterns": ["bootstrap-rs/Dockerfile"],
       "matchStrings": ["ARG MISE_VERSION=(?<currentValue>[0-9][^\\s]*)"],

@@ -89,6 +89,7 @@ if [ -z "${CONTAINER_ENGINE:-}" ]; then
     exit 1
   fi
 fi
+export CONTAINER_ENGINE
 
 # ── Socket resolution: mount source (host side) vs ENGINE_SOCK (daemon side) ──
 case "$CONTAINER_ENGINE" in
@@ -106,7 +107,21 @@ case "$CONTAINER_ENGINE" in
     # namespace, where the socket lives at the standard path. (On Linux
     # rootless the daemon-side path IS the reported one; keep it then.)
     case "$(uname -s):$SOCK_SOURCE" in
-      Darwin:*) ENGINE_SOCK_IN=/run/podman/podman.sock ;;
+      Darwin:*)
+        ENGINE_SOCK_IN=/run/podman/podman.sock
+        if [ ! -S "$SOCK_SOURCE" ]; then
+          MACHINE_SOCK="$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}' 2>/dev/null || true)"
+          if [ -n "${MACHINE_SOCK:-}" ] && [ -S "$MACHINE_SOCK" ]; then
+            SOCK_SOURCE="$MACHINE_SOCK"
+          else
+            echo "ERROR: Engine socket lives inside the podman machine VM, not on the host." >&2
+            echo "Remediation: enable podman.socket in the VM, symlink the rootless in-VM socket" >&2
+            echo "to the expected path, or use Docker Desktop/OrbStack which expose a real" >&2
+            echo "/var/run/docker.sock on the host." >&2
+            exit 1
+          fi
+        fi
+        ;;
       *)       ENGINE_SOCK_IN="$SOCK_SOURCE" ;;
     esac
     ;;

@@ -30,6 +30,11 @@ if ! python3 tests/test-toolbox-run-exec.py; then
   echo "    FAILED: toolbox-run.sh exec" >&2
   fail=1
 fi
+echo "==> toolbox-run.sh rejects rootless Podman on macOS with a fix"
+if ! python3 tests/test-toolbox-run-podman-rootless.py; then
+  echo "    FAILED: toolbox-run.sh podman rootless check" >&2
+  fail=1
+fi
 echo "==> toolbox-run.sh .env precedence"
 if ! python3 tests/test-toolbox-run-env-precedence.py; then
   echo "    FAILED: toolbox-run.sh .env precedence" >&2

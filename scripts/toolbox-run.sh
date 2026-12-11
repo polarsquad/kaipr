@@ -100,6 +100,27 @@ case "$CONTAINER_ENGINE" in
     ENGINE_SOCK_IN=/var/run/docker.sock
     ;;
   podman)
+    # On macOS that rootful socket only exists for a rootful connection; a
+    # rootless one fails late with an opaque "statfs ...: permission denied"
+    # when the run mounts it. Fail early with the fix instead. The check
+    # precedes socket resolution so it fires before the Darwin
+    # machine-socket fallback as well.
+    if [ "$(uname -s)" = Darwin ] &&
+       [ "$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null)" = true ]; then
+      cat >&2 <<'EOF'
+ERROR: The Podman connection is rootless; kaipr on macOS needs a rootful one.
+  The toolbox mounts the rootful socket (/run/podman/podman.sock) inside the
+  Podman VM, which a rootless connection cannot access.
+  Fix (restarts the VM; rootful has separate image/container storage):
+    podman machine stop
+    podman machine set --rootful
+    podman machine start
+  Or, without changing the machine, use its root connection for this run:
+    CONTAINER_CONNECTION=podman-machine-default-root scripts/toolbox-run.sh ...
+  (list connections with: podman system connection list)
+EOF
+      exit 1
+    fi
     SOCK_SOURCE="$(podman info --format '{{.Host.RemoteSocket.Path}}' \
       2>/dev/null | sed 's|^unix://||')"
     [ -S "$SOCK_SOURCE" ] || SOCK_SOURCE=/run/podman/podman.sock

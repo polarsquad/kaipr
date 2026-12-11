@@ -102,9 +102,7 @@ case "$CONTAINER_ENGINE" in
   podman)
     # On macOS that rootful socket only exists for a rootful connection; a
     # rootless one fails late with an opaque "statfs ...: permission denied"
-    # when the run mounts it. Fail early with the fix instead. The check
-    # precedes socket resolution so it fires before the Darwin
-    # machine-socket fallback as well.
+    # when the run mounts it. Fail early with the fix instead.
     if [ "$(uname -s)" = Darwin ] &&
        [ "$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null)" = true ]; then
       cat >&2 <<'EOF'
@@ -128,21 +126,7 @@ EOF
     # namespace, where the socket lives at the standard path. (On Linux
     # rootless the daemon-side path IS the reported one; keep it then.)
     case "$(uname -s):$SOCK_SOURCE" in
-      Darwin:*)
-        ENGINE_SOCK_IN=/run/podman/podman.sock
-        if [ ! -S "$SOCK_SOURCE" ]; then
-          MACHINE_SOCK="$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}' 2>/dev/null || true)"
-          if [ -n "${MACHINE_SOCK:-}" ] && [ -S "$MACHINE_SOCK" ]; then
-            SOCK_SOURCE="$MACHINE_SOCK"
-          else
-            echo "ERROR: Engine socket lives inside the podman machine VM, not on the host." >&2
-            echo "Remediation: enable podman.socket in the VM, symlink the rootless in-VM socket" >&2
-            echo "to the expected path, or use Docker Desktop/OrbStack which expose a real" >&2
-            echo "/var/run/docker.sock on the host." >&2
-            exit 1
-          fi
-        fi
-        ;;
+      Darwin:*) ENGINE_SOCK_IN=/run/podman/podman.sock ;;
       *)       ENGINE_SOCK_IN="$SOCK_SOURCE" ;;
     esac
     ;;

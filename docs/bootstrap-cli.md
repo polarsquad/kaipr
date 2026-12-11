@@ -152,8 +152,7 @@ The toolbox runtime adds four contracts:
   endpoint and `kaipr-registry:5000` resolve by name.
 - `ENGINE_SOCK` names the engine socket path as seen by the daemon. The wrapper
   resolves it for Docker Desktop, Docker contexts, rootful or rootless Podman,
-  and `podman machine` (attempts the host-side API-forwarding socket; exits
-  with actionable remediation when none is found).
+  and `podman machine`.
 - `KUBECONFIG` must name one writable file, not a colon-separated list. The
   wrapper uses `/workspace/.kube/kind.yaml`.
 - `CONTAINER_HOST` points the Podman remote client at the mounted engine

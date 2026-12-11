@@ -60,8 +60,8 @@ mise run validate            # must pass on a clean checkout before you change a
 Requirements:
 
 - Mise 2026.10.3 or newer (see `min_version` in `mise.toml`).
-- Docker, or Podman 5.5+. kind creates clusters through the mounted engine
-  socket.
+- Docker, or Podman 5.5+ (on macOS, a rootful `podman machine`). kind creates
+  clusters through the mounted engine socket.
 - Rust via rustup only when building `bootstrap-rs/` outside the image; the
   pin is `bootstrap-rs/rust-toolchain.toml`.
 - Node 24 or newer only for a Renovate dry-run.

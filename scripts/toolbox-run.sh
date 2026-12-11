@@ -89,6 +89,7 @@ if [ -z "${CONTAINER_ENGINE:-}" ]; then
     exit 1
   fi
 fi
+export CONTAINER_ENGINE
 
 # ── Socket resolution: mount source (host side) vs ENGINE_SOCK (daemon side) ──
 case "$CONTAINER_ENGINE" in
@@ -99,6 +100,25 @@ case "$CONTAINER_ENGINE" in
     ENGINE_SOCK_IN=/var/run/docker.sock
     ;;
   podman)
+    # On macOS that rootful socket only exists for a rootful connection; a
+    # rootless one fails late with an opaque "statfs ...: permission denied"
+    # when the run mounts it. Fail early with the fix instead.
+    if [ "$(uname -s)" = Darwin ] &&
+       [ "$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null)" = true ]; then
+      cat >&2 <<'EOF'
+ERROR: The Podman connection is rootless; kaipr on macOS needs a rootful one.
+  The toolbox mounts the rootful socket (/run/podman/podman.sock) inside the
+  Podman VM, which a rootless connection cannot access.
+  Fix (restarts the VM; rootful has separate image/container storage):
+    podman machine stop
+    podman machine set --rootful
+    podman machine start
+  Or, without changing the machine, use its root connection for this run:
+    CONTAINER_CONNECTION=podman-machine-default-root scripts/toolbox-run.sh ...
+  (list connections with: podman system connection list)
+EOF
+      exit 1
+    fi
     SOCK_SOURCE="$(podman info --format '{{.Host.RemoteSocket.Path}}' \
       2>/dev/null | sed 's|^unix://||')"
     [ -S "$SOCK_SOURCE" ] || SOCK_SOURCE=/run/podman/podman.sock
@@ -164,6 +184,15 @@ if [ -t 0 ] && [ -t 1 ]; then
   TTY_ARGS=(-it)
 fi
 
+# SELinux-enforcing Podman hosts (the macOS `podman machine` VM, Fedora, RHEL)
+# deny a labelled container access to the mounted engine socket, even as
+# root; the CLI then finds no engine. Disable labelling for the toolbox only.
+# A no-op where SELinux is off.
+SECURITY_ARGS=()
+if [ "$CONTAINER_ENGINE" = podman ]; then
+  SECURITY_ARGS=(--security-opt label=disable)
+fi
+
 # The lifecycle command: bootstrap takes extra CLI args (e.g. --recreate),
 # teardown uses the subcommand.
 case "$LIFECYCLE" in
@@ -173,6 +202,7 @@ case "$LIFECYCLE" in
 esac
 
 exec "$CONTAINER_ENGINE" run --rm ${TTY_ARGS[@]+"${TTY_ARGS[@]}"} \
+  ${SECURITY_ARGS[@]+"${SECURITY_ARGS[@]}"} \
   -v "$REPO_ROOT:/workspace" \
   -v "$REPO_ROOT/.kube:/root/.kube" \
   -v "$SOCK_SOURCE:/var/run/docker.sock" \

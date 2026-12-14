@@ -24,7 +24,8 @@ It has two halves in one repository:
 
 You do not need Kubernetes experience to follow the quickstart, but the
 machine does need a way to run [Docker](https://www.docker.com/) (or
-[Podman 5.5+](https://podman.io/)).
+[Podman 5.5+](https://podman.io/); on macOS, a rootful `podman machine`:
+`podman machine set --rootful`).
 
 A complete end-to-end walkthrough of the demo, from bootstrap to the live
 chat page, is in [QUICKSTART.md](QUICKSTART.md).

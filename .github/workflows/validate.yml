@@ -92,6 +92,9 @@ jobs:
           python3 tests/test-toolbox-run-exec.py
           python3 tests/test-toolbox-run-env-precedence.py
 
+      - name: toolbox-run.sh podman rootless check
+        run: python3 tests/test-toolbox-run-podman-rootless.py
+
       - name: Docs show toolbox helper runs, not host mise
         run: python3 tests/test-docs-toolbox-helpers.py
 
